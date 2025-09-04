@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Consulta API GraphQL - Países</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+    h1 { color: #333; }
+    #lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; padding: 0; list-style: none; }
+    .card { background: #fff; border: 1px solid #ccc; padding: 12px; border-radius: 6px; }
+    .card h3 { margin: 0; font-size: 1.1em; }
+    .card span { font-size: 1.6em; }
+    button { margin-top: 10px; padding: 8px 12px; border: none; border-radius: 6px; background: #007bff; color: #fff; cursor: pointer; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <h1>🌍 Consulta de Países (GraphQL)</h1>
+  <p>Clique para carregar a lista de países da API <code>countries.trevorblades.com</code>.</p>
+  <button id="btnCarregar">Carregar Países</button>
+  <ul id="lista"></ul>
+
+  <script>
+    const API_URL = "https://countries.trevorblades.com/";
+
+    async function buscarPaises() {
+      // Definindo a consulta GraphQL
+      const query = `
+        {
+          countries {
+            code
+            name
+            emoji
+          }
+        }
+      `;
+
+      try {
+        // Envia requisição POST para a API
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+
+        if (!res.ok) throw new Error("Erro HTTP " + res.status);
+
+        const json = await res.json();
+
+        // Mostra os países na tela
+        mostrarPaises(json.data.countries);
+      } catch (err) {
+        console.error("Erro:", err);
+        document.getElementById("lista").innerHTML = "<li>Falha ao buscar países</li>";
+      }
+    }
+
+    function mostrarPaises(paises) {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      paises.forEach(p => {
+        const li = document.createElement("li");
+        li.className = "card";
+        li.innerHTML = `<h3>${p.name} (${p.code})</h3><span>${p.emoji}</span>`;
+        lista.appendChild(li);
+      });
+    }
+
+    // Evento do botão
+    document.getElementById("btnCarregar").addEventListener("click", buscarPaises);
+  </script>
+</body>
+</html>
